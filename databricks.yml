@@ -1,0 +1,66 @@
+# Bundle: heart-run-metrics
+# Cyklicznie liczy metryki zespołu modeli (S-MHA, E-MHA, E-CPV, Quantile Binning, pseudo-etykiety,
+# klasyfikacja) dla ukończonych analiz backendu (heart-backend). Każdy przebieg zastępuje poprzedni.
+#   databricks bundle validate
+#   databricks bundle deploy
+#   databricks bundle run run_metrics
+bundle:
+  name: heart-run-metrics
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    default: workspace
+  schema:
+    default: heart
+  data_root:
+    description: Wolumen z badaniami backendu (zawiera katalog studies/)
+    default: /Volumes/workspace/heart/studies
+  models_dir:
+    description: Wolumen z katalogami SavedModel modeli foldów
+    default: /Volumes/workspace/heart/models
+  models:
+    description: Nazwy modeli w zespole (katalogi w models_dir)
+    default: m0,m1,m2,m3,m4
+  classifiers_dir:
+    description: Katalog z klasyfikatorami classifier_hlhs_detection_<i>.pkl (brak = bez klasyfikacji)
+    default: /Volumes/workspace/heart/models/classifier
+  metrics_root:
+    description: Miejsce na cache predykcji i wyniki ostatniego przebiegu
+    default: /Volumes/workspace/heart/metrics
+  legacy_dataset_root:
+    description: Katalog po create-dataset, z którego usuwane są cache/ i snapshots/ ('' = nie usuwaj)
+    default: /Volumes/workspace/heart/datasets
+  primary_model:
+    description: Model produkcyjny backendu (S-MHA w landmark_metrics)
+    default: m0
+  qb_bins:
+    description: Liczba przedziałów Quantile Binning
+    default: "5"
+  qb_min_samples:
+    description: Minimalna liczba badań na punkt do wyznaczenia progów Quantile Binning
+    default: "30"
+  consent_file:
+    description: Plik z listą study_id ze zgodą na wykorzystanie danych do badań (zbiór zweryfikowanych danych)
+    default: "/Volumes/workspace/heart/metrics/consent/study_ids.txt"
+  clear_cache:
+    description: true = usuń też cache bieżących modeli (wszystko liczone od nowa)
+    default: "false"
+  max_spread_mm:
+    description: Domyślny próg rozrzutu (mm) dla accepted_default
+    default: "5.0"
+  mlflow_experiment:
+    description: Eksperyment MLflow dla przebiegów run-metrics
+    default: /heart_run_metrics
+  schedule:
+    description: Cron (Quartz) uruchomień cyklicznych
+    default: "0 0 2 * * ?"
+  schedule_pause_status:
+    description: UNPAUSED albo PAUSED
+    default: UNPAUSED
+
+targets:
+  default:
+    default: true

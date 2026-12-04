@@ -1,0 +1,14 @@
+[project]
+name = "heart-metrics"
+version = "0.1.0"
+description = "run-metrics: metryki zespołu modeli (S-MHA, E-MHA, E-CPV, Quantile Binning), pseudo-etykiety i klasyfikacja"
+requires-python = ">=3.10"
+dependencies = ["numpy", "pandas", "pydicom>=2.4"]
+
+[project.optional-dependencies]
+model = ["tensorflow"]
+test = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

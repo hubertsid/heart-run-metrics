@@ -1,0 +1,45 @@
+resources:
+  jobs:
+    create_dataset:
+      name: heart-create-dataset
+      max_concurrent_runs: 1
+      timeout_seconds: 7200
+      schedule:
+        quartz_cron_expression: ${var.schedule}
+        timezone_id: Europe/Warsaw
+        pause_status: ${var.schedule_pause_status}
+      environments:
+        # Środowisko serverless joba: zależności instalowane przy tworzeniu środowiska,
+        # nie w kodzie. tf_keras (Keras 2 dla nowego TF) wczytuje modele SavedModel
+        # z treningu razem ze stanem optymalizatora. mlflow-skinny dodaj tylko,
+        # jeśli serverless nie ma MLflow, a używasz --mlflow-experiment.
+        - environment_key: default
+          spec:
+            environment_version: "4"
+            dependencies:
+              - tensorflow
+              - tf_keras
+              - pydicom
+      tasks:
+        - task_key: create_dataset
+          environment_key: default
+          max_retries: 0
+          spark_python_task:
+            python_file: ../scripts/create_dataset_job.py
+            parameters:
+              - --catalog
+              - ${var.catalog}
+              - --schema
+              - ${var.schema}
+              - --data-root
+              - ${var.data_root}
+              - --models-dir
+              - ${var.models_dir}
+              - --models
+              - ${var.models}
+              - --dataset-root
+              - ${var.dataset_root}
+              - --max-spread-mm
+              - ${var.max_spread_mm}
+              - --mlflow-experiment
+              - ${var.mlflow_experiment}

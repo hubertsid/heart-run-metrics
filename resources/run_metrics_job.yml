@@ -1,0 +1,58 @@
+resources:
+  jobs:
+    run_metrics:
+      name: heart-run-metrics
+      max_concurrent_runs: 1
+      timeout_seconds: 7200
+      schedule:
+        quartz_cron_expression: ${var.schedule}
+        timezone_id: Europe/Warsaw
+        pause_status: ${var.schedule_pause_status}
+      environments:
+        # Zależności instalowane przy tworzeniu środowiska serverless, nie w kodzie.
+        # tf_keras (Keras 2 dla nowego TF) wczytuje modele SavedModel z treningu.
+        - environment_key: default
+          spec:
+            environment_version: "4"
+            dependencies:
+              - tensorflow
+              - tf_keras
+              - pydicom
+              - scikit-learn
+      tasks:
+        - task_key: run_metrics
+          environment_key: default
+          max_retries: 0
+          spark_python_task:
+            python_file: ../scripts/run_metrics_job.py
+            parameters:
+              - --catalog
+              - ${var.catalog}
+              - --schema
+              - ${var.schema}
+              - --data-root
+              - ${var.data_root}
+              - --models-dir
+              - ${var.models_dir}
+              - --models
+              - ${var.models}
+              - --primary-model
+              - ${var.primary_model}
+              - --metrics-root
+              - ${var.metrics_root}
+              - --classifiers-dir
+              - ${var.classifiers_dir}
+              - --max-spread-mm
+              - ${var.max_spread_mm}
+              - --qb-bins
+              - ${var.qb_bins}
+              - --qb-min-samples
+              - ${var.qb_min_samples}
+              - --consent-file
+              - ${var.consent_file}
+              - --clear-cache
+              - ${var.clear_cache}
+              - --legacy-dataset-root
+              - ${var.legacy_dataset_root}
+              - --mlflow-experiment
+              - ${var.mlflow_experiment}
